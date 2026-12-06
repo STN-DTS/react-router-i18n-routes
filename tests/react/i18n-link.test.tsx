@@ -107,10 +107,10 @@ describe('I18nLink', () => {
   it('rejects unknown files and languages at compile time', () => {
     expectTypeOf(<I18nLink routing={routing} file="routes/index.tsx" language="fr" />).toEqualTypeOf<JSX.Element>();
     // @ts-expect-error -- unknown file
-    void (<I18nLink routing={routing} file="routes/unknown.tsx" />);
+    expectTypeOf(<I18nLink routing={routing} file="routes/unknown.tsx" />).toEqualTypeOf<JSX.Element>();
     // @ts-expect-error -- unknown language
-    void (<I18nLink routing={routing} file="routes/index.tsx" language="de" />);
+    expectTypeOf(<I18nLink routing={routing} file="routes/index.tsx" language="de" />).toEqualTypeOf<JSX.Element>();
     // @ts-expect-error -- `to` is replaced by `file`
-    void (<I18nLink routing={routing} file="routes/index.tsx" to="/en/" />);
+    expectTypeOf(<I18nLink routing={routing} file="routes/index.tsx" to="/en/" />).toEqualTypeOf<JSX.Element>();
   });
 });

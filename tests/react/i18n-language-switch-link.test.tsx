@@ -65,8 +65,8 @@ describe('I18nLanguageSwitchLink', () => {
   it('only accepts supported languages', () => {
     expectTypeOf(<I18nLanguageSwitchLink routing={routing} language="fr" />).toEqualTypeOf<JSX.Element>();
     // @ts-expect-error -- unknown language
-    void (<I18nLanguageSwitchLink routing={routing} language="de" />);
+    expectTypeOf(<I18nLanguageSwitchLink routing={routing} language="de" />).toEqualTypeOf<JSX.Element>();
     // @ts-expect-error -- `to` is replaced by `language`
-    void (<I18nLanguageSwitchLink routing={routing} to="/en/" />);
+    expectTypeOf(<I18nLanguageSwitchLink routing={routing} to="/en/" />).toEqualTypeOf<JSX.Element>();
   });
 });
