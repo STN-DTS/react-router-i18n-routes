@@ -20,7 +20,12 @@ env:
   CI: true
 
 jobs:
-  verify:
+  compatibility:
+    name: React Router v${{ matrix.react-router-major }}
+    strategy:
+      fail-fast: false
+      matrix:
+        react-router-major: [7, 8]
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -38,7 +43,12 @@ jobs:
           cache: pnpm
 
       - name: Install dependencies
+        if: matrix.react-router-major == 8
         run: pnpm install --frozen-lockfile
+
+      - name: Install React Router 7 dependencies
+        if: matrix.react-router-major == 7
+        run: pnpm add --save-dev "react-router@^7.0.0" "@react-router/dev@^7.0.0"
 
       - name: Check formatting
         run: pnpm run format:check
@@ -49,9 +59,27 @@ jobs:
       - name: Typecheck
         run: pnpm run typecheck
 
+      - name: Audit dependencies
+        run: pnpm audit --audit-level=high
+
       - name: Test
         run: pnpm test
 
       # Also validates the package with publint and arethetypeswrong (see tsdown.config.ts).
       - name: Build
         run: pnpm run build
+
+  verify:
+    name: verify
+    if: ${{ always() }}
+    needs: compatibility
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all supported React Router majors to pass
+        env:
+          COMPATIBILITY_RESULT: ${{ needs.compatibility.result }}
+        run: |
+          if [ "$COMPATIBILITY_RESULT" != "success" ]; then
+            echo "React Router compatibility checks finished with: $COMPATIBILITY_RESULT"
+            exit 1
+          fi
